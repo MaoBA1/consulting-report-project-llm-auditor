@@ -53,7 +53,8 @@ Return only the Markdown report. No preamble, no explanation outside the report.
 export const generateReportMarkdown = async (
   companyName: string,
   companyId: string,
-  reportType: string
+  reportType: string,
+  userNote: string
 ): Promise<string> => {
   const [dbData, news] = await Promise.all([
     SalesforceData.findAll({ where: { companyId } }),
@@ -68,7 +69,7 @@ export const generateReportMarkdown = async (
   }
 
   const systemPrompt = buildSystemPrompt(companyName, dbData, news, reportType);
-  const userMessage = 'Generate the investment report now.';
+  const userMessage = userNote.trim() || 'Generate the investment report now.';
   const markdown = await generateText(systemPrompt, userMessage);
 
   cache.set(cacheKey, markdown);

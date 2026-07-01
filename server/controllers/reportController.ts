@@ -6,7 +6,7 @@ export const generateReport = async (
   res: Response
 ): Promise<void> => {
   try {
-    const { companyName, companyId, reportType } = req.body || {};
+    const { companyName, companyId, reportType, userNote } = req.body || {};
     if (!companyName || !companyId || !reportType) {
       res.status(400).json({
         reportMarkdown: '',
@@ -18,7 +18,8 @@ export const generateReport = async (
     const reportMarkdown = await generateReportMarkdown(
       companyName,
       companyId,
-      reportType
+      reportType,
+      userNote ?? ''
     );
     res.status(200).json({ reportMarkdown });
   } catch (error) {

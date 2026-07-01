@@ -11,6 +11,7 @@ import {
   Group,
   Button,
   Text,
+  Textarea,
   Loader,
 } from '@mantine/core';
 
@@ -33,6 +34,7 @@ const ReportGenerator = observer(() => {
     'high-level'
   );
   const [markdown, setMarkdown] = useState('');
+  const [userNote, setUserNote] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,6 +58,7 @@ const ReportGenerator = observer(() => {
           companyName: company?.name,
           companyId,
           reportType,
+          userNote,
         }),
       });
 
@@ -98,6 +101,15 @@ const ReportGenerator = observer(() => {
               <Radio value='detailed' label='Detailed report' />
             </Group>
           </Radio.Group>
+
+          <Textarea
+            placeholder='Add any notes or context for the report...'
+            value={userNote}
+            onChange={(e) => setUserNote(e.currentTarget.value)}
+            autosize
+            minRows={3}
+            mb='md'
+          />
 
           <Group mt='md'>
             <Button type='submit' disabled={loading} fullWidth>
