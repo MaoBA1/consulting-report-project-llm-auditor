@@ -14,7 +14,7 @@ async function fetchNews(companyId: string): Promise<NewsArticle> {
   return res.json() as Promise<NewsArticle>;
 }
 
-function buildPrompt(
+function buildSystemPrompt(
   companyName: string,
   dbData: SalesforceData[],
   news: NewsArticle,
@@ -67,8 +67,9 @@ export const generateReportMarkdown = async (
     return cached;
   }
 
-  const prompt = buildPrompt(companyName, dbData, news, reportType);
-  const markdown = await generateText(prompt);
+  const systemPrompt = buildSystemPrompt(companyName, dbData, news, reportType);
+  const userMessage = 'Generate the investment report now.';
+  const markdown = await generateText(systemPrompt, userMessage);
 
   cache.set(cacheKey, markdown);
   return markdown;
