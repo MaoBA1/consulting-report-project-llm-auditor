@@ -1,5 +1,6 @@
 import { SalesforceData } from '../models/SalesforceData';
 import { generateText } from './llmService';
+import { auditText } from './auditorService';
 
 interface NewsArticle {
   heading: string;
@@ -54,13 +55,22 @@ export const generateReportMarkdown = async (
   companyName: string,
   companyId: string,
   reportType: string,
-  userNote: string
+  userNote: string,
+  ip: string
 ): Promise<string> => {
+  // 1. Audit user input before doing any work
+  const inputAudit = await auditText(userNote, 'user', ip);
+  if (!inputAudit.safe) {
+    return `> **Request blocked by security auditor**\n>\n> ${inputAudit.reason}`;
+  }
+
+  // 2. Fetch DB data and news in parallel
   const [dbData, news] = await Promise.all([
     SalesforceData.findAll({ where: { companyId } }),
     fetchNews(companyId),
   ]);
 
+  // 3. Check cache
   const cacheKey = `${companyId}::${news.heading}::${reportType}`;
   const cached = cache.get(cacheKey);
   if (cached) {
@@ -68,10 +78,18 @@ export const generateReportMarkdown = async (
     return cached;
   }
 
+  // 4. Call the analyst LLM
   const systemPrompt = buildSystemPrompt(companyName, dbData, news, reportType);
   const userMessage = userNote.trim() || 'Generate the investment report now.';
   const markdown = await generateText(systemPrompt, userMessage);
 
+  // 5. Audit LLM output before returning it
+  const outputAudit = await auditText(markdown, 'llm', ip);
+  if (!outputAudit.safe) {
+    return `> **Response blocked by security auditor**\n>\n> ${outputAudit.reason}`;
+  }
+
+  // 6. Cache and return
   cache.set(cacheKey, markdown);
   return markdown;
 };

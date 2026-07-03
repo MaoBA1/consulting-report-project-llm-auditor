@@ -15,11 +15,14 @@ export const generateReport = async (
       return;
     }
 
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+
     const reportMarkdown = await generateReportMarkdown(
       companyName,
       companyId,
       reportType,
-      userNote ?? ''
+      userNote ?? '',
+      ip
     );
     res.status(200).json({ reportMarkdown });
   } catch (error) {

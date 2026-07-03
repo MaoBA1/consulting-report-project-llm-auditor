@@ -2,6 +2,7 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import reportRoutes from './routes/reportRoutes';
+import logRoutes from './routes/logRoutes';
 import { initializeDB } from './models/index';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -13,6 +14,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 
 app.use('/api/reports', reportRoutes);
+app.use('/api/logs', logRoutes);
 
 app.use(express.static(path.join(__dirname, '../public/dist')));
 

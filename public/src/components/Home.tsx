@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { observer } from 'mobx-react-lite';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -12,6 +13,7 @@ import {
   Button,
   Text,
   Textarea,
+  Anchor,
   Loader,
 } from '@mantine/core';
 
@@ -33,8 +35,8 @@ const ReportGenerator = observer(() => {
   const [reportType, setReportType] = useState<'high-level' | 'detailed'>(
     'high-level'
   );
-  const [markdown, setMarkdown] = useState('');
   const [userNote, setUserNote] = useState('');
+  const [markdown, setMarkdown] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -75,9 +77,12 @@ const ReportGenerator = observer(() => {
 
   return (
     <Container size='sm' py='xl'>
-      <Title order={2} ta='center' mb='lg'>
-        Investment Report Generator
-      </Title>
+      <Group justify='space-between' mb='lg'>
+        <Title order={2}>Investment Report Generator</Title>
+        <Anchor component={Link} to='/watch-logs' size='sm'>
+          View audit logs →
+        </Anchor>
+      </Group>
 
       <Paper radius='md' p='lg'>
         <form onSubmit={onGenerate}>
